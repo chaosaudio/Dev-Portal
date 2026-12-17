@@ -105,6 +105,18 @@ Dockerfile          The build container (compiles for the device's CPU)
 docs/               The documentation listed above
 ```
 
+## License for developer resources
+
+The [MIT License](LICENSE) covers material in [`resources/`](resources/)
+that Chaos Audio has the right to license. This includes Chaos Audio’s
+contributions to [`resources/dsp.hpp`](resources/dsp.hpp). The header also
+includes contributions from Massimo Pennazio (AIDA DSP). The grant does
+not extend to third-party rights outside Chaos Audio’s control.
+
+Keep the copyright and permission notices with copies or substantial
+portions of the licensed material. See the individual license notices
+for code outside `resources/`.
+
 ## On the roadmap
 
 - **Neural Amp Modeler SDK** — use NAM captures inside your own plugins.
