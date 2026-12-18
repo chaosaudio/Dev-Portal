@@ -537,7 +537,9 @@ Then select your private effect in the Chaos Audio app, play, and check each con
 3. **Wave** (`knobs[2]`): three distinct zones — smooth (sine), linear ramp (triangle), hard chop (square). No clicks when moving Depth, thanks to the smoother.
 4. **Stomp:** bypassed = clean dry signal (you wrote no bypass code — that's the in-place contract working).
 
-**Checkpoint:** all three knobs behave as mapped and the log stays free of underruns. For real CPU measurement (`/proc/xenomai/sched/stat`, the ~15 %-of-core budget guidance, and the benchmark-numbers-on-device gotchas), continue to [verification](verification.md).
+**Checkpoint:** all three knobs behave as mapped and the log stays free of underruns.
+
+We recommend keeping each effect at **15% of one CPU core or less**. Going over 15% by itself won't prevent approval. Lower CPU use leaves room for more effects in a preset. Follow [Verification](verification.md) to measure your effect's CPU use on the pedal with `/proc/xenomai/sched/stat`.
 
 ## Toolbox: `common/` helpers
 

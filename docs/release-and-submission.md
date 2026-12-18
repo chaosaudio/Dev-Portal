@@ -95,7 +95,7 @@ Everything here should already be green from [verification.md](verification.md) 
 
    `create` must be `T` (a function) and `dsp_version` must be `D` (a **data** symbol — if you accidentally wrote it as a function, it shows `T` and the firmware reads garbage). Hand-written C++ must **not** show a `getExtensions` symbol here; that's the FAUST-pipeline marker and exporting it makes the firmware skip your `instanceConstants()`.
 3. **Loads and runs** in the container harness (`benchmark-plugin`, per [verification.md](verification.md)).
-4. **CPU budget met on real hardware.** Measured via `/proc/xenomai/sched/stat` on the device, your effect should stay under roughly **15% of the core**. The whole chain shares one 2.9 ms callback on both Stratus and Nimbus.
+4. **Measure CPU use on real hardware.** Compare `/proc/xenomai/sched/stat` with and without your effect at its default and most demanding settings. We recommend keeping each effect at **15% of one CPU core or less**. Going over 15% by itself won't prevent approval. Check for underruns during playback. The entire chain shares one 2.9 ms callback on both Stratus and Nimbus.
 5. **Robustness drills all green** ([verification.md](verification.md)): arbitrary block sizes (1-1024, not just 128), out-of-range/NaN knob values, bypass behavior, repeated `instanceConstants()` resets on a dirty instance, zero underruns over a soak run.
 6. **No RT violations** in `compute()` — no allocation, locks, I/O, or syscalls ([rt-safety.md](rt-safety.md)).
 
@@ -132,6 +132,6 @@ For developer and marketplace questions, email development@chaosaudio.com. Gener
 - **Developer Guidelines** — the house rules: technical, asset, and content requirements, plus worked payout examples. In the FX Builder at `/guidelines` (sign-in required).
 - **[DMCA Policy](https://build.chaosaudio.com/dmca)** — how copyright complaints against store content are handled.
 
-Content rules worth restating here: no third-party trademarks or brand names in your effect's name, description, or artwork; only publish captures/IRs you have the rights to; respect open-source licenses (no GPL/copyleft code in a paid effect unless the license permits); and your effect must fit the CPU budget shown in the FX Builder.
+Content rules worth restating here: no third-party trademarks or brand names in your effect's name, description, or artwork; only publish captures/IRs you have the rights to; respect open-source licenses (no GPL/copyleft code in a paid effect unless the license permits). See the Developer Guidelines for the rules on DSP overload.
 
 Next: [back to the README](../README.md)

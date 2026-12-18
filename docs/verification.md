@@ -1,6 +1,6 @@
 # Verification & Ship-Readiness
 
-This page is the test plan you run between "it compiled" and "I'm submitting it." It proves four things, in order: your `.so` **loads**, it **sounds right**, it **fits the CPU budget** on real hardware, and it **survives abuse** (garbage knob values, preset churn, odd block sizes, silence). It applies identically to Stratus and Nimbus — same CPU, same firmware, same effect format; every command shown for `stratus.local` works the same way on a Nimbus.
+This page is the test plan you run between "it compiled" and "I'm submitting it." It proves four things, in order: your `.so` **loads**, it **sounds right**, it **runs without underruns** on real hardware, and it **survives abuse** (garbage knob values, preset churn, odd block sizes, silence). It applies identically to Stratus and Nimbus — same CPU, same firmware, same effect format; every command shown for `stratus.local` works the same way on a Nimbus.
 
 You should already have a built binary in `bins/` (see [build-docker.md](build-docker.md)) and know how to get it onto the device — upload it to the FX Builder, publish privately, and install it from the Chaos Audio app (see [deploy-to-hardware.md](deploy-to-hardware.md), which also covers watching the firmware logs).
 
@@ -191,9 +191,9 @@ Find the row whose NAME is `bela-audio` and note its `%CPU` column.
 2. Load the same preset **with** your effect added (or your effect alone vs. an empty chain), same signal, read again.
 3. Your effect's cost = the difference between the two `%CPU` readings. Take each reading a few times and average — it fluctuates a little with what the control threads are doing.
 
-**Budget guidance:**
+**Interpreting your CPU measurements**
 
-- A single effect should stay under **~15% of the core**. Chains stack: users run 4-6 effects, and the heaviest first-party effect (NAM amp modeling) already uses ~40% and dominates any preset it's in. An effect that costs 25% on its own will underrun the moment it shares a chain with an amp model.
+- We recommend keeping each effect at **15% of one CPU core or less**. Going over 15% by itself won't prevent approval. Lower CPU use lets players combine more effects. A NAM amp model can use around 40% of the core on its own. Test demanding combinations on the pedal and check for underruns.
 - Sanity-check the math: your `%CPU` delta ≈ (your per-block cost / 2.9 ms). A measured reference point from an internal effect: +4.2% CPU added to a ~50% chain, worst-case block cost at 5.5% of the 2.9 ms budget, and zero underruns over a 5-minute soak — comfortably shippable.
 
 ### 3b. The stop-`bela_startup`-first rule
@@ -222,7 +222,7 @@ ssh root@stratus.local 'journalctl -u bela_startup -f' | grep -i underrun
 
 **Expected output:** nothing. Any `Underrun detected` line while your effect is in the chain at realistic settings is a fail — profile the spike (denormals and per-block allocation are the two historical causes; see [rt-safety.md](rt-safety.md)).
 
-**Checkpoint:** you have a measured `%CPU` delta for your effect (< ~15%), and a play session at worst-case settings produced zero underrun lines.
+**Checkpoint:** measure the `%CPU` difference at default and worst-case settings. Confirm that the log shows zero underruns during worst-case playback.
 
 ---
 
@@ -307,7 +307,7 @@ Run down this table before you submit. Every row should be a yes.
 | 7 | Garbage-knob safe | Sweep incl. `128`, negative, `NaN` (§4a) | No crash, no hang, output stays finite |
 | 8 | Reset is complete | Double-render + `instanceConstants()` compare; 20× preset flips (§4b) | Identical renders; no stale state on device |
 | 9 | Denormal-safe tails | Burst-then-silence CPU watch (§4d) | Flat CPU through the decay |
-| 10 | CPU budget | `/proc/xenomai/sched/stat` delta (§3a) | Effect adds < ~15% of the core |
+| 10 | CPU measurement | `/proc/xenomai/sched/stat` delta (§3a) | CPU use measured at default and worst-case settings |
 | 11 | No deadline misses | Journal grep during worst-case play + knob twisting (§3c) | Zero `Underrun detected` |
 | 12 | Soak clean | 30+ min engaged with signal (§4e) | Zero underruns, no CPU drift, no restarts |
 | 13 | Bypass intact | Toggle stomp while playing | Bypassed = clean dry signal (buffer untouched) |

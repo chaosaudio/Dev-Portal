@@ -289,7 +289,9 @@ The same reasoning bans a related desktop habit: **never create threads** (`std:
 
 ## 8. CPU discipline
 
-The budget: one Cortex-A8 core at 1 GHz runs your effect, every other effect in the chain, Bluetooth, LEDs, and the OS. A single effect should stay under roughly **15% of the core**; the heaviest first-party effect (NAM, a neural amp model) uses ~40% and dominates any preset it's in. Measure on the device — see [verification.md](verification.md) for the `/proc/xenomai/sched/stat` procedure (and its gotchas).
+A single 1 GHz Cortex-A8 core runs the entire effect chain, Bluetooth, LEDs and the OS. We recommend keeping each effect at **15% of one CPU core or less**. Going over 15% by itself won't prevent approval. Lower CPU use leaves more room for other effects, especially when players add a NAM amp model, which can use around 40% of the core on its own.
+
+Use [Verification](verification.md) to measure CPU use on the pedal with `/proc/xenomai/sched/stat` and check for underruns at the most demanding settings.
 
 ### Recompute coefficients on change, not per sample
 
@@ -366,7 +368,7 @@ Run every row before you ship. "Where" tells you which section explains the why.
 | 9 | Every feedback loop / decaying state is denormal-proof (DC bias or snap-to-zero) — don't rely solely on host FTZ | §5 |
 | 10 | Each knob read **once per block** into a local, clamped to range, NaN-rejected — firmware never clamps for you | §6 |
 | 11 | Zero mutable `static`/file-scope/global state, and no threads created anywhere — trails can run a second instance of your `.so` concurrently | §7 |
-| 12 | Coefficients recomputed only on parameter change; hot loops unit-stride and vectorizer-friendly; measured under ~15% of the core on real hardware | §8 |
+| 12 | Recompute coefficients only when parameters change. Keep hot loops unit-stride and vectorizer-friendly. Measure CPU use on hardware and check for underruns. | §8 |
 
 ---
 

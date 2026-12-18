@@ -269,9 +269,11 @@ Run it twice, ~10 seconds apart, while reproducing the dropout, and compare.
 
 ### 4b. CPU over budget
 
-**Cause:** your effect is simply too expensive. The whole chain shares one 2.9 ms callback (128 frames at 44.1 kHz) on a single Cortex-A8 core that also runs Bluetooth, LEDs, and the OS.
+**Cause:** the chain can miss its 2.9 ms deadline (128 frames at 44.1 kHz) when several demanding effects run together. A single Cortex-A8 core also handles Bluetooth, LEDs and the OS.
 
-**How to tell:** `MSW` is stable but `%CPU` of `bela-audio` is high — compare it with your effect in the chain vs. removed. As guidance, a single effect should stay under ~15% of the core (chains stack; the heaviest first-party effect uses ~40% and dominates its preset). Sustained overload also prints `Underrun detected` lines in `journalctl -u bela_startup`.
+**How to tell:** if `MSW` is stable but `bela-audio` shows high `%CPU`, play the same passage with and without your effect. Check `journalctl -u bela_startup` for `Underrun detected` messages.
+
+We recommend keeping each effect at **15% of one CPU core or less**. Going over 15% by itself won't prevent approval. Use the measured CPU difference to see how much room your effect leaves for the rest of the chain.
 
 **Fix:** optimize (NEON, cheaper algorithms, lower-order filters), or reduce per-sample work by hoisting per-block computation. Measure properly per [verification.md](verification.md) — and note that any userspace benchmark run on-device is preempted by the audio thread, so stop `bela_startup` first or your numbers read 2–3x high.
 

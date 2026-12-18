@@ -118,12 +118,11 @@ There is **one** CPU core. It runs, at minimum:
   reverb/delay tails ring out.
 - **LEDs, the looper, and the rest of Linux.**
 
-Budget guidance: keep a single effect under roughly **15 % of the core**, and
-measure the worst case, not the average — one over-budget block is an audible
-dropout ("underrun"). Chains stack: the heaviest first-party effect (the NAM amp
-model) takes ~40 % on its own, which is why it dominates any preset it's in.
-How to actually measure on-device (and why naive benchmarks read 2–3× high) is
-covered in [Verification](verification.md).
+We recommend keeping each effect at **15% of one CPU core or less**. Going over 15% by itself won't prevent approval.
+Lower CPU use leaves more room for other effects in the preset. Test the most
+demanding settings as well as the defaults. If the whole chain misses a
+2.9 ms deadline, the audio can drop out even when average CPU use is low.
+See [Verification](verification.md) for the on-device measurement procedure.
 
 ## How parameters arrive: the controller thread
 
@@ -281,7 +280,7 @@ is "not sure", the two pages below are the ones to read.
 |---|---|
 | In-place buffer, pre-filled dry | Read before write; never blind-zero the buffer |
 | `count` varies (128 prod, 16 legacy, huge in `benchmark()`) | Count-agnostic loops; chunk fixed frames |
-| One core, 2.9 ms for the whole chain | Stay ~15 % of core worst-case; measure per [Verification](verification.md) |
+| One core, 2.9 ms for the whole chain | [Measure CPU use](verification.md) at the most demanding settings and check for underruns. |
 | Knobs raw/unclamped from controller thread, mid-buffer | Clamp + NaN-check every read; recompute coefficients on change only |
 | `UP = 0` = bypass; compute skipped while bypassed | Preserve semantics if overriding `stompSwitchPressed()` |
 | Pooled instances, destructor never runs | `instanceConstants()` fully resets all DSP state |
